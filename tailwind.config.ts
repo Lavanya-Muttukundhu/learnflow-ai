@@ -47,16 +47,26 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        sidebar: {
-          DEFAULT: "hsl(var(--sidebar-background))",
-          foreground: "hsl(var(--sidebar-foreground))",
-          primary: "hsl(var(--sidebar-primary))",
-          "primary-foreground": "hsl(var(--sidebar-primary-foreground))",
-          accent: "hsl(var(--sidebar-accent))",
-          "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
-          border: "hsl(var(--sidebar-border))",
-          ring: "hsl(var(--sidebar-ring))",
+        node: {
+          primary: "hsl(var(--node-primary))",
+          secondary: "hsl(var(--node-secondary))",
+          accent: "hsl(var(--node-accent))",
+          beginner: "hsl(var(--node-beginner))",
+          intermediate: "hsl(var(--node-intermediate))",
+          advanced: "hsl(var(--node-advanced))",
         },
+      },
+      backgroundImage: {
+        'gradient-primary': 'var(--gradient-primary)',
+        'gradient-hero': 'var(--gradient-hero)',
+        'gradient-node': 'var(--gradient-node)',
+      },
+      boxShadow: {
+        'soft': 'var(--shadow-soft)',
+        'node': 'var(--shadow-node)',
+      },
+      transitionTimingFunction: {
+        'smooth': 'cubic-bezier(0.4, 0, 0.2, 1)',
       },
       borderRadius: {
         lg: "var(--radius)",
