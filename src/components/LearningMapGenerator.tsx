@@ -120,7 +120,7 @@ const LearningMapGenerator = ({ topic, onBack }: LearningMapGeneratorProps) => {
       {/* Map Container */}
       <div className="max-w-7xl mx-auto">
         {loading ? (
-          <div className="h-[600px] flex items-center justify-center bg-card/50 backdrop-blur-sm rounded-2xl border border-border">
+          <div className="h-[700px] flex items-center justify-center bg-card/30 backdrop-blur-sm rounded-2xl border border-border/50">
             <div className="text-center space-y-4">
               <Loader2 className="w-12 h-12 text-primary animate-spin mx-auto" />
               <p className="text-lg text-muted-foreground">
