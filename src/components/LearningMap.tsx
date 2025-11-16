@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 import {
   ReactFlow,
   Background,
@@ -11,6 +11,7 @@ import {
   ConnectionLineType,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
+import dagre from "@dagrejs/dagre";
 import { MapData } from "./LearningMapGenerator";
 import CustomNode from "./CustomNode";
 
@@ -23,6 +24,42 @@ const nodeTypes = {
   custom: CustomNode,
 };
 
+const getLayoutedElements = (nodes: Node[], edges: Edge[]) => {
+  const dagreGraph = new dagre.graphlib.Graph();
+  dagreGraph.setDefaultEdgeLabel(() => ({}));
+  
+  const nodeWidth = 300;
+  const nodeHeight = 200;
+  
+  dagreGraph.setGraph({ 
+    rankdir: 'TB',
+    nodesep: 80,
+    ranksep: 100,
+    marginx: 50,
+    marginy: 50,
+  });
+
+  nodes.forEach((node) => {
+    dagreGraph.setNode(node.id, { width: nodeWidth, height: nodeHeight });
+  });
+
+  edges.forEach((edge) => {
+    dagreGraph.setEdge(edge.source, edge.target);
+  });
+
+  dagre.layout(dagreGraph);
+
+  nodes.forEach((node) => {
+    const nodeWithPosition = dagreGraph.node(node.id);
+    node.position = {
+      x: nodeWithPosition.x - nodeWidth / 2,
+      y: nodeWithPosition.y - nodeHeight / 2,
+    };
+  });
+
+  return { nodes, edges };
+};
+
 const LearningMap = ({ mapData, selectedLevel }: LearningMapProps) => {
   // Filter nodes based on selected level
   const filteredNodes = useMemo(() => {
@@ -32,27 +69,17 @@ const LearningMap = ({ mapData, selectedLevel }: LearningMapProps) => {
 
   // Create React Flow nodes
   const initialNodes: Node[] = useMemo(() => {
-    const centerX = 400;
-    const centerY = 300;
-    const radius = 250;
-    
-    return filteredNodes.map((node, index) => {
-      const angle = (index / filteredNodes.length) * 2 * Math.PI;
-      const x = centerX + radius * Math.cos(angle);
-      const y = centerY + radius * Math.sin(angle);
-
-      return {
-        id: node.id,
-        type: "custom",
-        position: { x, y },
-        data: {
-          label: node.label,
-          description: node.description,
-          resources: node.resources,
-          level: node.level,
-        },
-      };
-    });
+    return filteredNodes.map((node) => ({
+      id: node.id,
+      type: "custom",
+      position: { x: 0, y: 0 },
+      data: {
+        label: node.label,
+        description: node.description,
+        resources: node.resources,
+        level: node.level,
+      },
+    }));
   }, [filteredNodes]);
 
   // Create edges based on children relationships
@@ -81,11 +108,16 @@ const LearningMap = ({ mapData, selectedLevel }: LearningMapProps) => {
     return edges;
   }, [filteredNodes]);
 
-  const [nodes, , onNodesChange] = useNodesState(initialNodes);
-  const [edges, , onEdgesChange] = useEdgesState(initialEdges);
+  const { nodes: layoutedNodes, edges: layoutedEdges } = useMemo(
+    () => getLayoutedElements(initialNodes, initialEdges),
+    [initialNodes, initialEdges]
+  );
+
+  const [nodes, , onNodesChange] = useNodesState(layoutedNodes);
+  const [edges, , onEdgesChange] = useEdgesState(layoutedEdges);
 
   return (
-    <div className="h-[600px] bg-card/50 backdrop-blur-sm rounded-2xl border border-border overflow-hidden shadow-node">
+    <div className="h-[700px] bg-card/30 backdrop-blur-sm rounded-2xl border border-border/50 overflow-hidden shadow-soft">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -94,14 +126,20 @@ const LearningMap = ({ mapData, selectedLevel }: LearningMapProps) => {
         nodeTypes={nodeTypes}
         connectionLineType={ConnectionLineType.SmoothStep}
         fitView
-        minZoom={0.5}
-        maxZoom={1.5}
-        className="bg-gradient-to-br from-background/50 to-muted/30"
+        fitViewOptions={{ padding: 0.2 }}
+        minZoom={0.3}
+        maxZoom={1.2}
+        className="bg-gradient-to-br from-background/50 to-muted/20"
+        proOptions={{ hideAttribution: true }}
       >
-        <Background color="hsl(var(--border))" gap={16} />
-        <Controls className="bg-card border border-border rounded-lg shadow-soft" />
+        <Background 
+          color="hsl(var(--border))" 
+          gap={20} 
+          size={1}
+        />
+        <Controls className="bg-card/90 backdrop-blur border border-border/50 rounded-lg shadow-soft" />
         <MiniMap
-          className="bg-card border border-border rounded-lg shadow-soft"
+          className="bg-card/90 backdrop-blur border border-border/50 rounded-lg shadow-soft"
           nodeColor={(node) => {
             const level = node.data.level;
             if (level === "beginner") return "hsl(var(--node-beginner))";
@@ -109,6 +147,8 @@ const LearningMap = ({ mapData, selectedLevel }: LearningMapProps) => {
             if (level === "advanced") return "hsl(var(--node-advanced))";
             return "hsl(var(--node-primary))";
           }}
+          pannable
+          zoomable
         />
       </ReactFlow>
     </div>
